@@ -3,15 +3,26 @@ import { normalize, extract } from "@/utils/parser";
 import { db } from "@/lib/db";
 
 export async function POST(req: NextRequest) {
+  let text: string | undefined;
   try {
-    const { text } = await req.json(); // agora recebe o texto OCR
-    console.log("OCR recebido:", text);
+    // Protege parsing do JSON de request
+    try {
+      const body = await req.json();
+      text = body.text;
+      console.log("OCR recebido:", text);
+    } catch (err) {
+      console.error("Erro ao fazer o parse do body JSON:", err);
+      return NextResponse.json(
+        { error: "Falha ao ler o corpo da requisição.", details: err instanceof Error ? err.message : err },
+        { status: 400 }
+      );
+    }
 
     if (!text) {
       console.log("Erro: Texto não fornecido.");
       return NextResponse.json(
         { error: "Texto não fornecido." },
-        { status: 400 },
+        { status: 400 }
       );
     }
 
@@ -32,11 +43,22 @@ export async function POST(req: NextRequest) {
     console.log("Name extraído:", name);
     console.log("Quantity extraída:", quantity);
 
-    // Busca no banco
+    // Confirma que a tabela existe (proteção extra em produção)
+    try {
+      db.prepare("SELECT 1 FROM meds LIMIT 1").get();
+    } catch (dbErr) {
+      console.error("Erro: Tabela 'meds' não encontrada!", dbErr);
+      return NextResponse.json(
+        { error: "Tabela de medicamentos não encontrada. Verifique o deploy do banco de dados.", details: dbErr instanceof Error ? dbErr.message : dbErr },
+        { status: 500 }
+      );
+    }
+
+    // Busca por LIKE, para maior tolerância ao nome
     const stmt = db.prepare<{ ean: string }>(
-      "SELECT ean, nome_padronizado FROM meds WHERE lower(nome_padronizado) LIKE '%' || :ean || '%'",
+      "SELECT ean, nome_padronizado FROM meds WHERE lower(nome_padronizado) LIKE '%' || :ean || '%'"
     );
-    console.log("Buscando por:", name.toLowerCase());
+    console.log("Buscando no banco por:", name.toLowerCase());
     const row = stmt.get({ ean: name.toLowerCase() }) as
       | { ean: string; nome_padronizado: string }
       | undefined;
@@ -45,19 +67,34 @@ export async function POST(req: NextRequest) {
     if (!row) {
       console.log("Erro: Medicamento não cadastrado para", name.toLowerCase());
       return NextResponse.json(
-        { error: "Medicamento não cadastrado" },
-        { status: 404 },
+        {
+          error: "Medicamento não cadastrado",
+          searched: name.toLowerCase(),
+          exemplosEsperados: [
+            "uninaltrex 50mg",
+            "dipirona sodica 500mg",
+            "paracetamol 500mg",
+            "cloridrato de metformina 500mg"
+          ]
+        },
+        { status: 404 }
       );
     }
 
-    const { ean } = row;
-    console.log("Medicamento encontrado! EAN:", ean);
-    return NextResponse.json({ medicamento: name, ean, quantidade: quantity });
-  } catch (err) {
-    console.error("Erro interno:", err);
+    const { ean, nome_padronizado } = row;
+    console.log("Medicamento encontrado! EAN:", ean, "Nome no banco:", nome_padronizado);
+    return NextResponse.json({ medicamento: nome_padronizado, ean, quantidade: quantity });
+
+  } catch (err: any) {
+    // Sempre retorne JSON, nunca deixe erro vazar HTML!
+    console.error("Erro interno (catch principal):", err);
     return NextResponse.json(
-      { error: "Internal server error" },
-      { status: 500 },
+      {
+        error: "Internal server error",
+        details: err?.message || JSON.stringify(err),
+        stack: err?.stack || null
+      },
+      { status: 500 }
     );
   }
 }

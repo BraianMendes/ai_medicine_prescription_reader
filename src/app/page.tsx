@@ -94,14 +94,34 @@ export default function HomePage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ text }),
       });
-      const data = await res.json();
+
+      // Tratamento seguro para qualquer resposta
+      let data: any = {};
+      let raw = "";
+      try {
+        data = await res.json();
+      } catch (jsonErr) {
+        raw = await res.text();
+        data = { error: "Resposta não é JSON", raw };
+      }
+
       if (!res.ok) {
-        setError(data.error || "Erro ao processar no servidor.");
+        // Exibe erro detalhado (mensagem, raw, status, etc)
+        const errorMsg = [
+          data.error ? `Erro: ${data.error}` : "Erro desconhecido",
+          res.status ? `Status: ${res.status}` : "",
+          raw ? `Resposta bruta: ${raw}` : "",
+        ]
+          .filter(Boolean)
+          .join("\n");
+
+        setError(errorMsg);
         toast.error(data.error || "Erro ao processar no servidor.", {
           icon: <span>❌</span>,
         });
       } else {
         setResult(data);
+        setError(null);
         toast.success("Reconhecimento realizado com sucesso!", {
           icon: <span>✅</span>,
         });
@@ -109,7 +129,7 @@ export default function HomePage() {
     } catch (err: any) {
       setError(
         "Falha ao comunicar com a API: " +
-          (err?.message || JSON.stringify(err)),
+        (err?.message || JSON.stringify(err)),
       );
       toast.error("Falha ao comunicar com a API.", { icon: <span>🛑</span> });
     } finally {
