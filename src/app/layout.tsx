@@ -20,6 +20,11 @@ const theme = createTheme({
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="pt-BR">
+      <head>
+        <title>IA Farmácia</title>
+        <meta name="description" content="Aplicativo de IA para farmácias" />
+        <link rel="icon" href="/favicon.ico" />
+      </head>
       <body>
         <ThemeProvider theme={theme}>
           <CssBaseline />
