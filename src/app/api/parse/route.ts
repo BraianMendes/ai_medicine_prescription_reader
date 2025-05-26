@@ -109,42 +109,9 @@ export async function POST(req: NextRequest) {
 
 // GET: Healthcheck básico
 export async function GET() {
-  try {
-    // Teste arquivo
-    const dbPath = path.join(process.cwd(), "data", "meds-temp.db");
-    const exists = fs.existsSync(dbPath);
-    let dbStatus = "ok";
-    let medsCount = 0;
-    if (exists) {
-      try {
-        // Testa se tabela existe e conta quantos meds há
-        db.prepare("SELECT 1 FROM meds LIMIT 1").get();
-        const row = db.prepare("SELECT COUNT(*) as count FROM meds").get() as { count: number } | undefined;
-        medsCount = row?.count ?? 0;
-      } catch (err) {
-        dbStatus = "erro";
-      }
-    } else {
-      dbStatus = "not found";
-    }
-
-    return NextResponse.json({
-      status: "ok",
-      env: process.env.NODE_ENV,
-      dbFile: exists ? "ok" : "not found",
-      dbStatus,
-      medsCount,
-      now: new Date().toISOString(),
-      hint: "Esta é uma rota de healthcheck. Se DB estiver ok, backend está no ar.",
-    });
-  } catch (err: any) {
-    return NextResponse.json(
-      {
-        status: "erro",
-        error: err?.message || JSON.stringify(err),
-        stack: err?.stack || null,
-      },
-      { status: 500 }
-    );
-  }
+  return NextResponse.json({
+    status: "ok",
+    message: "API Parse endpoint está funcionando",
+    timestamp: new Date().toISOString(),
+  });
 }
