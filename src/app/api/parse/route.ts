@@ -1,75 +1,84 @@
 import { NextRequest, NextResponse } from "next/server";
 import { normalize, extract } from "@/utils/parser";
 import { db } from "@/lib/db";
+import fs from "fs";
+import path from "path";
 
+// POST: Lógica principal OCR+Busca
 export async function POST(req: NextRequest) {
   let text: string | undefined;
   try {
-    // Protege parsing do JSON de request
+    // Body parse
     try {
       const body = await req.json();
       text = body.text;
-      console.log("OCR recebido:", text);
+      console.log("[API] OCR recebido:", text?.slice(0, 150));
     } catch (err) {
-      console.error("Erro ao fazer o parse do body JSON:", err);
+      console.error("[API] Erro ao fazer o parse do body JSON:", err);
       return NextResponse.json(
         { error: "Falha ao ler o corpo da requisição.", details: err instanceof Error ? err.message : err },
         { status: 400 }
       );
     }
 
-    if (!text) {
-      console.log("Erro: Texto não fornecido.");
+    if (!text || typeof text !== "string" || text.length < 5) {
+      console.log("[API] Erro: Texto não fornecido ou muito curto.");
       return NextResponse.json(
-        { error: "Texto não fornecido." },
+        { error: "Texto não fornecido ou muito curto." },
         { status: 400 }
       );
     }
 
-    // Normaliza
+    // Confere arquivo do banco existe
+    const dbPath = path.join(process.cwd(), "data", "meds-temp.db");
+    if (!fs.existsSync(dbPath)) {
+      console.error("[API] Arquivo de banco de dados não encontrado:", dbPath);
+      return NextResponse.json(
+        { error: "Arquivo de banco de dados não encontrado.", dbPath },
+        { status: 500 }
+      );
+    }
+
+    // Normalização e parser
     const normalized = normalize(text);
-    console.log("Texto normalizado:", normalized);
-
-    // Extrai medicamento
+    console.log("[API] Texto normalizado:", normalized?.slice(0, 200));
     const result = extract(normalized);
-    console.log("Resultado do extract:", result);
+    console.log("[API] Resultado do extract:", result);
 
-    if (!result) {
-      console.log("Erro: Parsing failed.");
-      return NextResponse.json({ error: "Parsing failed" }, { status: 422 });
+    if (!result || !result.name || !result.quantity) {
+      console.log("[API] Erro: Parsing failed.");
+      return NextResponse.json({ error: "Parsing failed", details: result }, { status: 422 });
     }
 
     const { name, quantity } = result;
-    console.log("Name extraído:", name);
-    console.log("Quantity extraída:", quantity);
+    console.log("[API] Name extraído:", name, "| Quantity extraída:", quantity);
 
-    // Confirma que a tabela existe (proteção extra em produção)
+    // Confere tabela existe
     try {
       db.prepare("SELECT 1 FROM meds LIMIT 1").get();
     } catch (dbErr) {
-      console.error("Erro: Tabela 'meds' não encontrada!", dbErr);
+      console.error("[API] Erro: Tabela 'meds' não encontrada!", dbErr);
       return NextResponse.json(
         { error: "Tabela de medicamentos não encontrada. Verifique o deploy do banco de dados.", details: dbErr instanceof Error ? dbErr.message : dbErr },
         { status: 500 }
       );
     }
 
-    // Busca por LIKE, para maior tolerância ao nome
-    const stmt = db.prepare<{ ean: string }>(
-      "SELECT ean, nome_padronizado FROM meds WHERE lower(nome_padronizado) LIKE '%' || :ean || '%'"
+    // Query LIKE (tolerante)
+    const searchTerm = name.toLowerCase();
+    const stmt = db.prepare(
+      "SELECT ean, nome_padronizado FROM meds WHERE lower(nome_padronizado) LIKE '%' || :nome || '%'"
     );
-    console.log("Buscando no banco por:", name.toLowerCase());
-    const row = stmt.get({ ean: name.toLowerCase() }) as
-      | { ean: string; nome_padronizado: string }
-      | undefined;
-    console.log("Resultado query banco:", row);
+    console.log("[API] Buscando no banco por:", searchTerm);
+    const row = stmt.get({ nome: searchTerm }) as { ean: string; nome_padronizado: string } | undefined;
+    console.log("[API] Resultado query banco:", row);
 
     if (!row) {
-      console.log("Erro: Medicamento não cadastrado para", name.toLowerCase());
+      console.log("[API] Erro: Medicamento não cadastrado para", searchTerm);
       return NextResponse.json(
         {
           error: "Medicamento não cadastrado",
-          searched: name.toLowerCase(),
+          searched: searchTerm,
           exemplosEsperados: [
             "uninaltrex 50mg",
             "dipirona sodica 500mg",
@@ -82,17 +91,58 @@ export async function POST(req: NextRequest) {
     }
 
     const { ean, nome_padronizado } = row;
-    console.log("Medicamento encontrado! EAN:", ean, "Nome no banco:", nome_padronizado);
+    console.log("[API] Medicamento encontrado! EAN:", ean, "Nome no banco:", nome_padronizado);
     return NextResponse.json({ medicamento: nome_padronizado, ean, quantidade: quantity });
 
   } catch (err: any) {
-    // Sempre retorne JSON, nunca deixe erro vazar HTML!
-    console.error("Erro interno (catch principal):", err);
+    console.error("[API] Erro interno (catch principal):", err);
     return NextResponse.json(
       {
         error: "Internal server error",
         details: err?.message || JSON.stringify(err),
         stack: err?.stack || null
+      },
+      { status: 500 }
+    );
+  }
+}
+
+// GET: Healthcheck básico
+export async function GET() {
+  try {
+    // Teste arquivo
+    const dbPath = path.join(process.cwd(), "data", "meds-temp.db");
+    const exists = fs.existsSync(dbPath);
+    let dbStatus = "ok";
+    let medsCount = 0;
+    if (exists) {
+      try {
+        // Testa se tabela existe e conta quantos meds há
+        db.prepare("SELECT 1 FROM meds LIMIT 1").get();
+        const row = db.prepare("SELECT COUNT(*) as count FROM meds").get() as { count: number } | undefined;
+        medsCount = row?.count ?? 0;
+      } catch (err) {
+        dbStatus = "erro";
+      }
+    } else {
+      dbStatus = "not found";
+    }
+
+    return NextResponse.json({
+      status: "ok",
+      env: process.env.NODE_ENV,
+      dbFile: exists ? "ok" : "not found",
+      dbStatus,
+      medsCount,
+      now: new Date().toISOString(),
+      hint: "Esta é uma rota de healthcheck. Se DB estiver ok, backend está no ar.",
+    });
+  } catch (err: any) {
+    return NextResponse.json(
+      {
+        status: "erro",
+        error: err?.message || JSON.stringify(err),
+        stack: err?.stack || null,
       },
       { status: 500 }
     );
