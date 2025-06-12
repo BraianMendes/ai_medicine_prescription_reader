@@ -20,7 +20,7 @@ export default function OcrResultAccordion({
     <Accordion sx={{ mt: 3, borderRadius: 2 }}>
       <AccordionSummary expandIcon={<ExpandMoreIcon />}>
         <Typography fontWeight={600} color="primary.main">
-          Detalhes do OCR (texto extraído)
+          OCR Details (Extracted Text)
         </Typography>
       </AccordionSummary>
       <AccordionDetails>

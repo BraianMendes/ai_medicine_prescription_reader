@@ -81,7 +81,7 @@ export default function ImageUpload({
           letterSpacing: 0.4,
         }}
       >
-        Imagem da Receita
+        Prescription Image
       </Typography>
       <Paper
         elevation={0}
@@ -152,7 +152,7 @@ export default function ImageUpload({
             }}
           >
             <Typography color="inherit" fontWeight={500}>
-              Nenhuma imagem selecionada
+              No image selected
             </Typography>
           </Box>
         )}
@@ -177,7 +177,7 @@ export default function ImageUpload({
             transition: "background 0.15s",
           }}
         >
-          Selecionar Arquivo
+          Select File
           <input
             type="file"
             accept="image/*"
@@ -209,7 +209,7 @@ export default function ImageUpload({
           {loading ? (
             <CircularProgress size={22} color="inherit" sx={{ mr: 1 }} />
           ) : (
-            "Enviar"
+            "Send"
           )}
         </Button>
       </Stack>

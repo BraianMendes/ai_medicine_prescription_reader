@@ -170,7 +170,7 @@ export default function HomePage() {
                   gutterBottom
                   sx={{ fontWeight: 700, color: "primary.main" }}
                 >
-                  Leitor de Receitas Médicas
+                  Medical Prescription Reader
                 </Typography>
                 <Typography
                   variant="body1"
@@ -179,9 +179,7 @@ export default function HomePage() {
                   fontWeight="bold"
                   sx={{ mb: 2 }}
                 >
-                  Utilize a inteligência artificial para digitalizar sua receita
-                  médica: envie uma foto e obtenha instantaneamente os dados do
-                  medicamento, EAN e quantidade.
+                  Use artificial intelligence to digitize your medical prescription: upload a photo and instantly get the medication, EAN, and quantity data.
                 </Typography>
                 <Stack direction="row" justifyContent="left" sx={{ mb: 0 }}>
                   <Button
@@ -202,7 +200,7 @@ export default function HomePage() {
                     onClick={handleReset}
                     disabled={loading}
                   >
-                    Nova Receita
+                    New Prescription
                   </Button>
                 </Stack>
               </Grid>
@@ -218,12 +216,12 @@ export default function HomePage() {
               </Grid>
               <Grid size={{ xs: 12, md: 6 }}>
                 <Typography variant="h6" gutterBottom>
-                  Resultado da Leitura
+                  Reading Result
                 </Typography>
                 {loading && (
                   <Box sx={{ textAlign: "center", mt: 4 }}>
                     <CircularProgress color="primary" />
-                    <Typography sx={{ mt: 1 }}>Processando OCR...</Typography>
+                    <Typography sx={{ mt: 1 }}>Processing OCR...</Typography>
                   </Box>
                 )}
                 {!loading && !error && result && <OcrResult result={result} />}

@@ -29,12 +29,12 @@ export default function OcrDetails({ ocrText, error }: OcrDetailsProps) {
                     letterSpacing: 0.5,
                 }}
             >
-                Detalhes da Operação
+                Operation Details
             </Typography>
             {ocrText && <OcrResultAccordion ocrText={ocrText} />}
             {error && (
                 <Box sx={{ mt: 2, p: 2, bgcolor: "#ffeaea", borderRadius: 2, color: "#b71c1c", fontWeight: 500 }}>
-                    <strong>Erro detalhado:</strong>
+                    <strong>Detailed error:</strong>
                     <pre style={{ whiteSpace: "pre-wrap", marginTop: 6 }}>{error}</pre>
                 </Box>
             )}

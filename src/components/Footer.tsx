@@ -10,11 +10,11 @@ export default function Footer() {
       sx={{
         width: "100%",
         bgcolor: "#fff",
-        borderTop: "1.5px solid #BFC9CA",
-        boxShadow: "0 -2px 8px 0 rgba(34, 48, 84, 0.03)",
-        py: 2,
-        px: 2,
-        mt: 8,
+        borderTop: "1px solid #BFC9CA",
+        boxShadow: "0 -1px 4px 0 rgba(34, 48, 84, 0.03)",
+        py: 1,
+        px: 1,
+        mt: 6,
         display: "flex",
         flexDirection: "column",
         alignItems: "center",
@@ -23,18 +23,18 @@ export default function Footer() {
       <Typography
         variant="body2"
         color="text.secondary"
-        sx={{ fontWeight: 500, fontSize: 16 }}
+        sx={{ fontWeight: 400, fontSize: 13, letterSpacing: 0.2 }}
       >
-        Criado por{" "}
+        Created by{" "}
         <MuiLink
           href="https://www.linkedin.com/in/BraianMendes"
           target="_blank"
           rel="noopener"
           underline="hover"
           sx={{
-            fontWeight: 700,
+            fontWeight: 600,
             color: "#0B3D91",
-            letterSpacing: 0.4,
+            letterSpacing: 0.2,
             ml: 0.2,
             "&:hover": {
               color: "silver",

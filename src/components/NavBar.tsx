@@ -54,11 +54,12 @@ export default function NavBar() {
                 color: "#0B3D91",
                 fontWeight: 600,
                 textTransform: "none",
-                fontSize: 17,
-                px: 1.5,
-                borderRadius: 2.5,
+                fontSize: 15, // reduzido de 17
+                px: 1.2,      // reduzido de 1.5
+                borderRadius: 2,
                 background: "transparent",
                 boxShadow: "none",
+                minHeight: 36, // reduzido
                 "&:hover": {
                   background: "#F6F7FB",
                   color: "#0B3D91",
@@ -74,23 +75,24 @@ export default function NavBar() {
                 color: "#0B3D91",
                 fontWeight: 600,
                 textTransform: "none",
-                fontSize: 17,
-                px: 1.5,
-                borderRadius: 2.5,
+                fontSize: 15, // reduzido de 17
+                px: 1.2,      // reduzido de 1.5
+                borderRadius: 2,
                 background: "transparent",
                 boxShadow: "none",
+                minHeight: 36, // reduzido
                 "&:hover": {
                   background: "#F6F7FB",
                   color: "#0B3D91",
                 },
               }}
             >
-              Sobre
+              About
             </Button>
           </Stack>
         </Box>
 
-        {/* Direita: Botão GitHub */}
+        {/* Right: GitHub Button */}
         <Box>
           <Button
             variant="outlined"
@@ -98,14 +100,16 @@ export default function NavBar() {
             target="_blank"
             startIcon={<GitHubIcon />}
             sx={{
-              borderRadius: 3,
-              fontWeight: 700,
-              ml: 2,
+              borderRadius: 2,
+              fontWeight: 600,
+              ml: 1.5,         // reduzido de 2
               textTransform: "none",
               color: "#0B3D91",
               borderColor: "#BFC9CA",
               bgcolor: "#FFF",
-              px: 2.5,
+              px: 2,           // reduzido de 2.5
+              minHeight: 36,   // reduzido
+              fontSize: 14,    // reduzido
               boxShadow: "none",
               "&:hover": {
                 bgcolor: "#F6F7FB",
@@ -114,7 +118,7 @@ export default function NavBar() {
               },
             }}
           >
-            Github
+            GitHub
           </Button>
         </Box>
       </Toolbar>
