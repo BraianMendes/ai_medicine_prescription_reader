@@ -96,7 +96,7 @@ export default function NavBar() {
         <Box>
           <Button
             variant="outlined"
-            href="https://github.com/BraianMendes"
+            href="https://github.com/BraianMendes/AI_Medical_Prescription_Reader"
             target="_blank"
             startIcon={<GitHubIcon />}
             sx={{

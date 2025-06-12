@@ -11,19 +11,19 @@ import "react-toastify/dist/ReactToastify.css";
 const theme = createTheme({
   palette: {
     mode: "light",
-    primary: { main: "#1976d2" }, // azul médico clássico
-    secondary: { main: "#009688" }, // turquesa (medicina)
+    primary: { main: "#1976d2" },
+    secondary: { main: "#009688" },
     background: { default: "#fff" },
   },
 });
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="pt-BR">
+    <html lang="en">
       <head>
-        <title>IA Farmácia</title>
-        <meta name="description" content="Aplicativo de IA para farmácias" />
-        <link rel="icon" href="/favicon.ico" />
+        <title>AI Medical Prescription Reader</title>
+        <meta name="description" content="AI-powered application for pharmacies" />
+        <link rel="icon" href="/icon.png" type="image/png" />
       </head>
       <body>
         <ThemeProvider theme={theme}>
