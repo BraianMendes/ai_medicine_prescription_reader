@@ -1,5 +1,7 @@
 # Intelligent Medical Prescription Reader
 
+![Project Demo](./public/img.png)
+
 This project is a **Proof of Concept (POC)** web application built with [Next.js](https://nextjs.org), demonstrating the use of modern **OCR** (Optical Character Recognition) and **NLP** (Natural Language Processing) technologies to read, interpret, and standardize information extracted from medical prescriptions in image format.
 
 ## Overview
